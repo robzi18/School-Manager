@@ -4,17 +4,27 @@ const TRAINEE_DATA_FILE_PATH = './data/trainees.json';
 const COURSE_DATA_FILE_PATH = './data/courses.json';
 
 export function loadTraineeData() {
-  // Use the fs module to read the trainees.json file and return the data as a JavaScript object  
+  if (!fs.existsSync(TRAINEE_DATA_FILE_PATH)) {
+    return [];
+  }
+  const text = fs.readFileSync(TRAINEE_DATA_FILE_PATH, 'utf-8');
+  return JSON.parse(text);
 }
 
-export function saveTraineeData() {
-  // Use the fs module to write the updated trainee data back to the trainees.json file 
+export function saveTraineeData(trainees) {
+  const text = JSON.stringify(trainees, null, 2);
+  fs.writeFileSync(TRAINEE_DATA_FILE_PATH, text);
 }
 
 export function loadCourseData() {
-  // TODO: Implement
+  if (!fs.existsSync(COURSE_DATA_FILE_PATH)) {
+    return [];
+  }
+  const text = fs.readFileSync(COURSE_DATA_FILE_PATH, 'utf-8');
+  return JSON.parse(text);
 }
 
-export function saveCourseData() {
-  // TODO: Implement
+export function saveCourseData(courses) {
+  const text = JSON.stringify(courses, null, 2);
+  fs.writeFileSync(COURSE_DATA_FILE_PATH, text);
 }
