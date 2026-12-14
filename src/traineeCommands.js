@@ -214,7 +214,6 @@ function deleteTrainee(id) {
 }
 
 function fetchTraineeById(id) {
-  console.log(typeof id);
   let searchedTrainee;
   try {
     if (!ensureTraineeArray()) {
@@ -223,7 +222,7 @@ function fetchTraineeById(id) {
       searchedTrainee = allTrainee.filter((trainee) => trainee.id === id);
     }
     if (searchedTrainee.length == 0) {
-      console.log(`There is no trainee with this ID.`);
+      console.log(`There is no trainee with ID ${red(id)}.`);
     } else {
       console.log(`${green(breaker)}`);
       console.log(`The Searched Trainee is:\n`);
@@ -328,7 +327,6 @@ export function handleTraineeCommand(subCommand, args = args ? args : []) {
         return;
       }
       const value = args[0];
-      console.log('value is ' + value);
       if (value) {
         fetchTraineeById(value);
         fetchTraineeByName(value);
