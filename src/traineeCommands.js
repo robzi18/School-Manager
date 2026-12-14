@@ -110,6 +110,10 @@ function updateTrainee(id, firstName, lastName) {
   console.log('hi update' + id, firstName, lastName);
   firstName = formatFirstLetterUpper(firstName);
   lastName = formatFirstLetterUpper(lastName);
+  if (firstName === '' || lastName === '') {
+    console.log(`First Name and Last Name are required.`);
+    return;
+  }
   try {
     let updatedTrainee;
     if (!ensureTraineeArray()) {
@@ -126,32 +130,10 @@ function updateTrainee(id, firstName, lastName) {
     }
 
     const existing = matches[0];
-    // let updatedFirstName = existing.firstName;
-    // let updatedLastName = existing.lastName;
-    // let updatedFirstName = existing.firstName;
-    // let updatedLastName = existing.lastName;
-
     console.log(breaker);
     console.log(
       `First Name: ${existing.firstName} | Last Name: ${existing.lastName}`
     );
-    // console.log('Enter new details or press Enter to skip.');
-
-    // const confirmFN = prompt('Do you want to edit First Name? (y/n): ')
-    //   .trim()
-    //   .toLowerCase();
-    // if (confirmFN === 'y') {
-    //   const newFirst = prompt('Enter New First Name: ');
-    //   updatedFirstName = formatFirstLetterUpper(newFirst);
-    // }
-
-    // const confirmLN = prompt('Do you want to edit Last Name? (y/n): ')
-    //   .trim()
-    //   .toLowerCase();
-    // if (confirmLN === 'y') {
-    //   const newLast = prompt('Enter New Last Name: ');
-    //   updatedLastName = formatFirstLetterUpper(newLast);
-
     updatedTrainee = {
       firstName: firstName,
       lastName: lastName,
@@ -181,7 +163,7 @@ function updateTrainee(id, firstName, lastName) {
       );
 
       saveTraineeData(allTrainee);
-      console.log(green('Trainee updated successfully.'));
+      console.log(`${green('Trainee details are updated successfully.')}`);
     } else {
       console.log('Update cancelled.');
     }
@@ -309,10 +291,28 @@ export function handleTraineeCommand(subCommand, args = args ? args : []) {
   // Read the subCommand and call the appropriate function with the arguments
   switch (subCommand) {
     case 'ADD': {
+      if (
+        args[0] === undefined ||
+        args[0] === '' ||
+        args[1] === undefined ||
+        args[1] === ''
+      ) {
+        console.log(`${red('ERROR: Must provide first and last name')}`);
+        return;
+      }
       addTrainee(args[0], args[1]);
       break;
     }
     case 'UPDATE': {
+      if (
+        args[1] === undefined ||
+        args[1] === '' ||
+        args[2] === undefined ||
+        args[2] === ''
+      ) {
+        console.log(`${red('ERROR: Must provide first and last name')}`);
+        return;
+      }
       updateTrainee(args[0], args[1], args[2]);
       break;
     }
@@ -321,6 +321,12 @@ export function handleTraineeCommand(subCommand, args = args ? args : []) {
       break;
     }
     case 'GET': {
+      if (args[0] === undefined || args[0] === '') {
+        console.log(
+          `${red('ERROR: Must provide ID|Name to search a trainee')}`
+        );
+        return;
+      }
       const value = args[0];
       console.log('value is ' + value);
       if (value) {
@@ -333,7 +339,12 @@ export function handleTraineeCommand(subCommand, args = args ? args : []) {
     }
 
     case 'DELETE': {
-      deleteTrainee();
+      if (args[0] === undefined || args[0] === '') {
+        console.log(`${red('ERROR: Must provide ID to delete a trainee.')}`);
+        return;
+      }
+      deleteTrainee(args[0]);
+      break;
     }
     default: {
       console.log(
