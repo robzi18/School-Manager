@@ -1,35 +1,251 @@
-import { saveTraineeData, loadTraineeData } from './storage.js';
+import promptSync from 'prompt-sync';
+const prompt = promptSync();
 
-const allTrainee = loadTraineeData();
+import { saveTraineeData, loadTraineeData } from './storage.js';
+let allTrainee = loadTraineeData();
 import { red, green, yellow, breaker } from './constants.js';
 
-function addTrainee() {
-  // TODO: Implement the logic
+// ======================
+function ensureTraineeArray() {
+  if (!Array.isArray(allTrainee)) {
+    console.log(`Error while loading, ${red('loaded data has wrong form.')}`);
+    return false;
+  }
+  return true;
 }
 
-function updateTrainee() {
-  // TODO: Implement the logic
+function formatFirstLetterUpper(str) {
+  const cleaned = str.trim().replace(/\s+/g, ' ');
+  if (!cleaned) return '';
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
 }
 
-function deleteTrainee() {
-  // TODO: Implement the logic
+function isValidTrainee(trainee) {
+  if (!trainee || typeof trainee !== 'object') return false;
+  if (
+    typeof trainee.firstName !== 'string' ||
+    typeof trainee.lastName !== 'string'
+  ) {
+    return false;
+  }
+
+  const nameRegex = /^[\p{L} -]+$/u;
+  for (const key of ['firstName', 'lastName']) {
+    const cleaned = trainee[key].trim();
+    if (!cleaned || !nameRegex.test(cleaned)) {
+      return false;
+    }
+  }
+  return true;
+}
+function generateUniqueId() {
+  let trainees = allTrainee;
+
+  const existingIds = [];
+
+  if (Array.isArray(trainees)) {
+    for (let i = 0; i < trainees.length; i++) {
+      const trainee = trainees[i];
+      if (trainee && trainee.id !== undefined) {
+        existingIds.push(String(trainee.id));
+      }
+    }
+  }
+
+  let newId = '';
+  let isDuplicate = true;
+
+  while (isDuplicate) {
+    const randomNum = Math.floor(Math.random() * 100000);
+    newId = String(randomNum).padStart(5, '0');
+    isDuplicate = existingIds.includes(newId);
+  }
+
+  return newId;
+}
+
+// ======================
+
+function addTrainee(firstName, lastName) {
+  try {
+    if (!ensureTraineeArray()) return;
+
+    console.log('\nAdd details of the New Trainee');
+    console.log(`${green(breaker)}`);
+
+    // const firstName = formatFirstLetterUpper(prompt('Enter First Name: '));
+    // const lastName = formatFirstLetterUpper(prompt('Enter Last Name: '));
+    firstName = formatFirstLetterUpper(firstName);
+    lastName = formatFirstLetterUpper(lastName);
+    const newTrainee = { id: generateUniqueId(), firstName, lastName };
+
+    if (!isValidTrainee(newTrainee)) {
+      console.log(
+        red('Please enter valid names (letters, spaces, or hyphens only).')
+      );
+      return;
+    }
+
+    const confirm = prompt(
+      `Do you want to add ${newTrainee.firstName} ${newTrainee.lastName}? (Y/N): `
+    )
+      .trim()
+      .toUpperCase();
+
+    if (confirm === 'Y') {
+      allTrainee = [...allTrainee, newTrainee];
+      saveTraineeData(allTrainee);
+      console.log(
+        `<${green(firstName)}> <${green(lastName)}> is added successfully.`
+      );
+    } else {
+      console.log('Cancelled.');
+    }
+  } catch (error) {
+    console.log(`Error while adding trainee. ${red(error.message)}`);
+  }
+}
+
+function updateTrainee(id, firstName, lastName) {
+  console.log('hi update' + id, firstName, lastName);
+  firstName = formatFirstLetterUpper(firstName);
+  lastName = formatFirstLetterUpper(lastName);
+  try {
+    let updatedTrainee;
+    if (!ensureTraineeArray()) {
+      return;
+    }
+
+    const matches = allTrainee.filter(
+      (trainee) => String(trainee.id) === String(id)
+    );
+
+    if (matches.length === 0) {
+      console.log(`There is no trainee with ID: ${id}`);
+      return;
+    }
+
+    const existing = matches[0];
+    // let updatedFirstName = existing.firstName;
+    // let updatedLastName = existing.lastName;
+    // let updatedFirstName = existing.firstName;
+    // let updatedLastName = existing.lastName;
+
+    console.log(breaker);
+    console.log(
+      `First Name: ${existing.firstName} | Last Name: ${existing.lastName}`
+    );
+    // console.log('Enter new details or press Enter to skip.');
+
+    // const confirmFN = prompt('Do you want to edit First Name? (y/n): ')
+    //   .trim()
+    //   .toLowerCase();
+    // if (confirmFN === 'y') {
+    //   const newFirst = prompt('Enter New First Name: ');
+    //   updatedFirstName = formatFirstLetterUpper(newFirst);
+    // }
+
+    // const confirmLN = prompt('Do you want to edit Last Name? (y/n): ')
+    //   .trim()
+    //   .toLowerCase();
+    // if (confirmLN === 'y') {
+    //   const newLast = prompt('Enter New Last Name: ');
+    //   updatedLastName = formatFirstLetterUpper(newLast);
+
+    updatedTrainee = {
+      firstName: firstName,
+      lastName: lastName,
+    };
+
+    if (!isValidTrainee(updatedTrainee)) {
+      console.log(
+        red('Please enter valid names (letters, spaces, or hyphens only).')
+      );
+      return;
+    }
+    updatedTrainee = {
+      ...existing,
+      firstName,
+      lastName,
+    };
+
+    const confirmSave = prompt(
+      `Save changes for ID ${updatedTrainee.id}: ${updatedTrainee.firstName} ${updatedTrainee.lastName}? (Y/N): `
+    )
+      .trim()
+      .toUpperCase();
+
+    if (confirmSave === 'Y') {
+      allTrainee = allTrainee.map((trainee) =>
+        String(trainee.id) === String(id) ? updatedTrainee : trainee
+      );
+
+      saveTraineeData(allTrainee);
+      console.log(green('Trainee updated successfully.'));
+    } else {
+      console.log('Update cancelled.');
+    }
+  } catch (error) {
+    console.log(`Error while updating the trainee. ${red(error.message)}`);
+  }
+}
+
+function deleteTrainee(id) {
+  try {
+    if (!ensureTraineeArray()) {
+      return;
+    }
+    const targetTrainee = allTrainee.find(
+      (trainee) => String(trainee.id) === String(id)
+    );
+
+    if (!targetTrainee) {
+      console.log(`There is no trainee with ID: ${red(id)}`);
+      return;
+    }
+
+    const filteredTrainees = allTrainee.filter(
+      (trainee) => String(trainee.id) !== String(id)
+    );
+
+    console.log(breaker);
+    console.log(
+      `First Name: ${targetTrainee.firstName} | Last Name: ${targetTrainee.lastName}`
+    );
+
+    const confirmDelete = prompt(
+      `Are you sure you want to delete ${targetTrainee.firstName} ${targetTrainee.lastName}? (Y/N): `
+    )
+      .trim()
+      .toUpperCase();
+
+    if (confirmDelete === 'Y') {
+      allTrainee = filteredTrainees;
+      saveTraineeData(allTrainee);
+      console.log(green('Trainee deleted successfully.'));
+    } else {
+      console.log('Delete cancelled.');
+    }
+  } catch (error) {
+    console.log(`Error while deleting the trainee. ${red(error.message)}`);
+  }
 }
 
 function fetchTraineeById(id) {
+  console.log(typeof id);
   let searchedTrainee;
   try {
-    if (!Array.isArray(allTrainee)) {
-      console.log(
-        `Error while loading, ${red('loaded data has wrong form. ')}`
-      );
+    if (!ensureTraineeArray()) {
+      return;
     } else {
       searchedTrainee = allTrainee.filter((trainee) => trainee.id === id);
     }
-    if (!searchedTrainee) {
+    if (searchedTrainee.length == 0) {
       console.log(`There is no trainee with this ID.`);
     } else {
       console.log(`${green(breaker)}`);
       console.log(`The Searched Trainee is:\n`);
+      console.log(searchedTrainee);
       searchedTrainee.forEach((trainee) => {
         console.log(
           `FirstName: ${trainee.firstName} LastName: ${trainee.lastName}`
@@ -41,6 +257,7 @@ function fetchTraineeById(id) {
   }
 }
 function fetchTraineeByName(name) {
+  name = formatFirstLetterUpper(name);
   let searchedTrainee;
   try {
     if (!Array.isArray(allTrainee)) {
@@ -52,7 +269,7 @@ function fetchTraineeByName(name) {
         (trainee) => trainee.firstName === name || trainee.lastName === name
       );
     }
-    if (!searchedTrainee) {
+    if (searchedTrainee.length === 0) {
       console.log(`There is no trainee with this Name.`);
     } else {
       console.log(`${green(breaker)}`);
@@ -88,7 +305,40 @@ function fetchAllTrainees() {
   }
 }
 
-export function handleTraineeCommand(subcommand, args) {
-  // Read the subcommand and call the appropriate function with the arguments
+export function handleTraineeCommand(subCommand, args = args ? args : []) {
+  // Read the subCommand and call the appropriate function with the arguments
+  switch (subCommand) {
+    case 'ADD': {
+      addTrainee(args[0], args[1]);
+      break;
+    }
+    case 'UPDATE': {
+      updateTrainee(args[0], args[1], args[2]);
+      break;
+    }
+    case 'ALL': {
+      fetchAllTrainees();
+      break;
+    }
+    case 'GET': {
+      const value = args[0];
+      console.log('value is ' + value);
+      if (value) {
+        fetchTraineeById(value);
+        fetchTraineeByName(value);
+      } else {
+        console.log(`${red(value)} is not known. please correct ID|Name`);
+      }
+      break;
+    }
+
+    case 'DELETE': {
+      deleteTrainee();
+    }
+    default: {
+      console.log(
+        `There is no ${red(subCommand)} Sub Command. Please choose write valid sub command.<command> <all/update/delete/>`
+      );
+    }
+  }
 }
-export { fetchAllTrainees, fetchTraineeById, fetchTraineeByName };
