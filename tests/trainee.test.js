@@ -49,7 +49,7 @@ describe('Trainee commands', () => {
     expect(saveTraineeData).toHaveBeenCalledTimes(1);
     expect(log).toHaveBeenCalled();
   });
-
+  //  TEST FOR FAILING ADD ON ABORTING THE PROCESS.
   test('does not add a trainee when confirmation is N', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     mockPromptFn.mockReturnValueOnce('N');
