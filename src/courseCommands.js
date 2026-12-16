@@ -39,6 +39,7 @@ function updateCourse(args) {
     console.log(red('ERROR: Must provide ID, name and start date.'));
     return;
   }
+
   const courses = loadCourseData();
   const course = courses.find((course) => course.id === id);
 
@@ -46,6 +47,7 @@ function updateCourse(args) {
     console.log(red(`ERROR: Course with ID ${args[0]} does not exist`));
     return;
   }
+
   course.name = name;
   course.startDate = startDate;
   saveCourseData(courses);
@@ -62,9 +64,11 @@ function deleteCourse(args) {
     console.log(red(`ERROR: Course with ID ${args[0]} does not exist`));
     return;
   }
+
   const course = courses[index];
   courses.splice(index, 1);
   saveCourseData(courses);
+
   console.log(`DELETED: ${course.id} ${course.name}`);
 }
 
@@ -73,7 +77,7 @@ function joinCourse(args) {
   const traineeId = Number(args[1]);
 
   if (!args[0] || !args[1]) {
-    console.log('ERROR: Must provide course ID and trainee ID');
+    console.log(red('ERROR: Must provide course ID and trainee ID'));
     return;
   }
 
@@ -85,7 +89,7 @@ function joinCourse(args) {
   }
 
   const trainees = loadTraineeData();
-  const trainee = trainees.find((trainee) => trainee.id === traineeId);
+  const trainee = trainees.find((trainee) => Number(trainee.id) === traineeId);
   if (!trainee) {
     console.log(red(`ERROR: Trainee with ID ${args[1]} does not exist`));
     return;
@@ -95,10 +99,12 @@ function joinCourse(args) {
     console.log(red('ERROR: The Trainee has already joined this course'));
     return;
   }
+
   if (course.participants.length >= 20) {
     console.log(red('ERROR: The course is full.'));
     return;
   }
+
   const traineeCourses = courses.filter((c) =>
     c.participants.includes(traineeId)
   );
@@ -111,6 +117,7 @@ function joinCourse(args) {
 
   course.participants.push(traineeId);
   saveCourseData(courses);
+
   console.log(`${trainee.firstName} ${trainee.lastName} Joined ${course.name}`);
 }
 
@@ -118,10 +125,11 @@ function leaveCourse(args) {
   const courseId = Number(args[0]);
   const traineeId = Number(args[1]);
 
-  if (!args[0] && !args[1]) {
-    console.log('ERROR: Must provide course ID and trainee ID');
+  if (!args[0] || !args[1]) {
+    console.log(red('ERROR: Must provide course ID and trainee ID'));
     return;
   }
+
   const courses = loadCourseData();
   const course = courses.find((course) => course.id === courseId);
   if (!course) {
@@ -130,7 +138,7 @@ function leaveCourse(args) {
   }
 
   const trainees = loadTraineeData();
-  const trainee = trainees.find((trainee) => trainee.id === traineeId);
+  const trainee = trainees.find((trainee) => Number(trainee.id) === traineeId);
   if (!trainee) {
     console.log(red(`ERROR: Trainee with ID ${args[1]} does not exist`));
     return;
@@ -151,16 +159,19 @@ function getCourse(args) {
   const courseId = Number(args[0]);
   const courses = loadCourseData();
   const course = courses.find((course) => course.id === courseId);
+
   if (!course) {
     console.log(red(`ERROR: Course with ID ${args[0]} does not exist`));
     return;
   }
+
   console.log(`${course.id} ${course.name} ${course.startDate}`);
   console.log(`Participants (${course.participants.length}):`);
 
   const trainees = loadTraineeData();
   for (const traineeId of course.participants) {
-    const trainee = trainees.find((trainee) => trainee.id === traineeId);
+    const trainee = trainees.find((trainee) => Number(trainee.id) === traineeId);
+    if (!trainee) continue;
     console.log(`- ${trainee.id} ${trainee.firstName} ${trainee.lastName}`);
   }
 }
@@ -183,5 +194,21 @@ function getAllCourses() {
 }
 
 export function handleCourseCommand(subcommand, args) {
-  // Read the subcommand and call the appropriate function with the arguments
+  if (subcommand === 'ADD') {
+    addCourse(args);
+  } else if (subcommand === 'UPDATE') {
+    updateCourse(args);
+  } else if (subcommand === 'DELETE') {
+    deleteCourse(args);
+  } else if (subcommand === 'JOIN') {
+    joinCourse(args);
+  } else if (subcommand === 'LEAVE') {
+    leaveCourse(args);
+  } else if (subcommand === 'GET') {
+    getCourse(args);
+  } else if (subcommand === 'GETALL') {
+    getAllCourses();
+  } else {
+    console.log(red('Unknown course command'));
+  }
 }
