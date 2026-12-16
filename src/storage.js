@@ -12,7 +12,7 @@ const TRAINEE_DATA_FILE_PATH = path.join(
   '..',
   'data',
   'trainees.json'
-); // the old hard coded path was not working while to run it index.js bc that only works for files in the same path.
+);
 const COURSE_DATA_FILE_PATH = path.join(
   __dirname,
   '..',

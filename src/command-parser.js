@@ -1,14 +1,12 @@
-// export function parseCommand(userInput) {
-
-//   // TODO: Implement the logic to parse the user input and return an object with the command, subcommand, and arguments
-// }
 import { yellow, red, green } from './constants.js';
 import { handleTraineeCommand } from './traineeCommands.js';
 import { handleCourseCommand } from './courseCommands.js';
 export function parseCommand(command, subCommand, args = []) {
   try {
     if (!command || !subCommand) {
-      console.log(`Please enter valid command. <command> <subCommand>`);
+      console.log(
+        `${red('Please enter valid command. <TRAINEE|COURSE> <GET|DELETE|SEARCH|UPDATE>')}`
+      );
       return;
     }
     command = String(command).trim().toUpperCase();
@@ -25,6 +23,6 @@ export function parseCommand(command, subCommand, args = []) {
       );
     }
   } catch (error) {
-    console.log(`Error please enter valid command. ${red(error.message)}`);
+    console.log(`Error: please enter valid command. ${red(error.message)}`);
   }
 }
