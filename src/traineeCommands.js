@@ -73,10 +73,9 @@ function addTrainee(firstName, lastName) {
     console.log('\nAdd details of the New Trainee');
     console.log(`${green(breaker)}`);
 
-    // const firstName = formatFirstLetterUpper(prompt('Enter First Name: '));
-    // const lastName = formatFirstLetterUpper(prompt('Enter Last Name: '));
     firstName = formatFirstLetterUpper(firstName);
     lastName = formatFirstLetterUpper(lastName);
+
     const newTrainee = { id: generateUniqueId(), firstName, lastName };
 
     if (!isValidTrainee(newTrainee)) {
@@ -87,7 +86,7 @@ function addTrainee(firstName, lastName) {
     }
 
     const confirm = prompt(
-      `Do you want to add ${newTrainee.firstName} ${newTrainee.lastName}? (Y/N): `
+      `Do you want to add ${yellow(newTrainee.firstName)} ${yellow(newTrainee.lastName)}? (Y/N): `
     )
       .trim()
       .toUpperCase();
@@ -99,7 +98,7 @@ function addTrainee(firstName, lastName) {
         `<${green(firstName)}> <${green(lastName)}> is added successfully.`
       );
     } else {
-      console.log('Cancelled.');
+      console.log(`Adding new trainee is Cancelled.`);
     }
   } catch (error) {
     console.log(`Error while adding trainee. ${red(error.message)}`);
@@ -107,7 +106,6 @@ function addTrainee(firstName, lastName) {
 }
 
 function updateTrainee(id, firstName, lastName) {
-  console.log('hi update' + id, firstName, lastName);
   firstName = formatFirstLetterUpper(firstName);
   lastName = formatFirstLetterUpper(lastName);
   if (firstName === '' || lastName === '') {
@@ -125,14 +123,14 @@ function updateTrainee(id, firstName, lastName) {
     );
 
     if (matches.length === 0) {
-      console.log(`There is no trainee with ID: ${id}`);
+      console.log(`${red(`ERROR: Trainee with ID <${id}> does not exist`)}`);
       return;
     }
 
     const existing = matches[0];
     console.log(breaker);
     console.log(
-      `First Name: ${existing.firstName} | Last Name: ${existing.lastName}`
+      `Current trainee> First Name: ${existing.firstName} | Last Name: ${existing.lastName}`
     );
     updatedTrainee = {
       firstName: firstName,
@@ -164,6 +162,7 @@ function updateTrainee(id, firstName, lastName) {
 
       saveTraineeData(allTrainee);
       console.log(`${green('Trainee details are updated successfully.')}`);
+      console.log(`UPDATED: <${id}> <${firstName}> <${lastName}>`);
     } else {
       console.log('Update cancelled.');
     }
@@ -182,7 +181,7 @@ function deleteTrainee(id) {
     );
 
     if (!targetTrainee) {
-      console.log(`There is no trainee with ID: ${red(id)}`);
+      console.log(`${red(`ERROR: Trainee with ID <${id}> does not exist`)}`);
       return;
     }
 
@@ -205,6 +204,9 @@ function deleteTrainee(id) {
       allTrainee = filteredTrainees;
       saveTraineeData(allTrainee);
       console.log(green('Trainee deleted successfully.'));
+      console.log(
+        `DELETED: <${id}> <${targetTrainee.firstName}> <${targetTrainee.lastName}>`
+      );
     } else {
       console.log('Delete cancelled.');
     }
@@ -226,38 +228,10 @@ function fetchTraineeById(id) {
     } else {
       console.log(`${green(breaker)}`);
       console.log(`The Searched Trainee is:\n`);
-      console.log(searchedTrainee);
+
       searchedTrainee.forEach((trainee) => {
         console.log(
-          `FirstName: ${trainee.firstName} LastName: ${trainee.lastName}`
-        );
-      });
-    }
-  } catch (error) {
-    console.log(`Error while fetching trainee by ID. ${red(error.message)}`);
-  }
-}
-function fetchTraineeByName(name) {
-  name = formatFirstLetterUpper(name);
-  let searchedTrainee;
-  try {
-    if (!Array.isArray(allTrainee)) {
-      console.log(
-        `Error while loading, ${red('loaded data has wrong form. ')}`
-      );
-    } else {
-      searchedTrainee = allTrainee.filter(
-        (trainee) => trainee.firstName === name || trainee.lastName === name
-      );
-    }
-    if (searchedTrainee.length === 0) {
-      console.log(`There is no trainee with this Name.`);
-    } else {
-      console.log(`${green(breaker)}`);
-      console.log(`The Searched Trainee is:\n`);
-      searchedTrainee.forEach((trainee) => {
-        console.log(
-          `FirstName: ${trainee.firstName} LastName: ${trainee.lastName}`
+          `<${trainee.id}> FirstName: <${trainee.firstName}> LastName: <${trainee.lastName}>`
         );
       });
     }
@@ -266,20 +240,67 @@ function fetchTraineeByName(name) {
   }
 }
 
+function fetchTraineeByName(name) {
+  let searchedTrainee;
+  try {
+    if (!ensureTraineeArray()) {
+      return;
+    }
+
+    if (typeof name !== 'string' || !name.trim()) {
+      console.log('Please provide a valid name to search.');
+      return;
+    }
+
+    const query = name.trim().toUpperCase();
+
+    searchedTrainee = allTrainee.filter((trainee) => {
+      const firstName =
+        typeof trainee?.firstName === 'string'
+          ? trainee.firstName.toUpperCase()
+          : '';
+      const lastName =
+        typeof trainee?.lastName === 'string'
+          ? trainee.lastName.toUpperCase()
+          : '';
+
+      return firstName.includes(query) || lastName.includes(query);
+    });
+
+    if (searchedTrainee.length === 0) {
+      console.log(`There is no trainee matching "${name}".`);
+    } else {
+      console.log(`${green(breaker)}`);
+      console.log(`The Search results for: ${green(query)}\n`);
+      searchedTrainee.forEach((trainee) => {
+        console.log(
+          `<${trainee.id}> FirstName: <${trainee.firstName}> LastName: <${trainee.lastName}>`
+        );
+      });
+    }
+  } catch (error) {
+    console.log(`Error while fetching trainee by name. ${red(error.message)}`);
+  }
+}
 function fetchAllTrainees() {
   try {
+    allTrainee = loadTraineeData();
     if (!Array.isArray(allTrainee)) {
       console.log(
         `Error while loading, ${red('loaded data has wrong form. ')}`
       );
+    } else if (allTrainee.length === 0) {
+      console.log(`There are no trainees in the file.`);
+      return;
     } else {
+      console.log(`All Trainees!`);
       console.log(`${green(breaker)}`);
-      console.log(`All the trainees!`);
       allTrainee.forEach((trainee) => {
         console.log(
-          `FirstName: ${trainee.firstName} LastName: ${trainee.lastName}`
+          `<${trainee.id}> <${trainee.firstName}>  <${trainee.lastName}>`
         );
       });
+      console.log(`\n Total: ${allTrainee.length}`);
     }
   } catch (error) {
     console.log(`Error while fetching trainees.${red(error.message)}`);
@@ -287,7 +308,6 @@ function fetchAllTrainees() {
 }
 
 export function handleTraineeCommand(subCommand, args = args ? args : []) {
-  // Read the subCommand and call the appropriate function with the arguments
   switch (subCommand) {
     case 'ADD': {
       if (
@@ -312,7 +332,7 @@ export function handleTraineeCommand(subCommand, args = args ? args : []) {
         console.log(`${red('ERROR: Must provide first and last name')}`);
         return;
       }
-      updateTrainee(args[0], args[1], args[2]);
+      updateTrainee(String(args[0]), args[1], args[2]);
       break;
     }
     case 'ALL': {
@@ -320,28 +340,36 @@ export function handleTraineeCommand(subCommand, args = args ? args : []) {
       break;
     }
     case 'GET': {
-      if (args[0] === undefined || args[0] === '') {
-        console.log(
-          `${red('ERROR: Must provide ID|Name to search a trainee')}`
-        );
+      let value = args[0];
+      value = String(value);
+
+      if (value === undefined || value === '' || args.length === 0) {
+        console.log(`${red('ERROR: Must provide ID to fetch a trainee')}`);
         return;
-      }
-      const value = args[0];
-      if (value) {
-        fetchTraineeById(value);
-        fetchTraineeByName(value);
       } else {
-        console.log(`${red(value)} is not known. please correct ID|Name`);
+        fetchTraineeById(value);
+      }
+      break;
+    }
+    case 'SEARCH': {
+      let value = args[0];
+      value = String(value);
+      if (value === undefined || value === '' || args.length === 0) {
+        console.log(`${red('ERROR: Must provide NAME to search a trainee')}`);
+        return;
+      } else {
+        fetchTraineeByName(value);
       }
       break;
     }
 
     case 'DELETE': {
-      if (args[0] === undefined || args[0] === '') {
+      const id = String(args[0]);
+      if (id === undefined || id === '') {
         console.log(`${red('ERROR: Must provide ID to delete a trainee.')}`);
         return;
       }
-      deleteTrainee(args[0]);
+      deleteTrainee(id);
       break;
     }
     default: {
