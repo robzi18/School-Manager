@@ -60,6 +60,7 @@ describe('Trainee commands', () => {
     expect(saveTraineeData).not.toHaveBeenCalled();
   });
 
+  //  TEST ADDING A TRAINEE USING INVALID NAME.
   test('rejects invalid names with numbers', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
